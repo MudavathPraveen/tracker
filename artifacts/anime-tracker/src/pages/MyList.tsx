@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useGetTrackedAnime, useDeleteTrackedAnime, useUpdateTrackedAnime } from "@workspace/api-client-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Trash2, CheckSquare, Square, Minus, Plus, X } from "lucide-react";
+import { Play, Trash2, CheckSquare, Square, Minus, Plus, X, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function MyList() {
+  const [, setLocation] = useLocation();
   const { data: list, isLoading, isError } = useGetTrackedAnime();
   const { mutate: deleteAnime } = useDeleteTrackedAnime();
   const { mutate: updateAnime } = useUpdateTrackedAnime();
@@ -75,11 +76,21 @@ export default function MyList() {
 
   return (
     <div className="min-h-screen pt-24 pb-20 px-6 max-w-7xl mx-auto">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-        <h1 className="text-4xl font-display font-bold text-white flex items-center gap-3">
-          <div className="w-2 h-10 bg-primary rounded-full box-glow" /> My Watch List
-          <span className="text-lg font-normal text-muted-foreground ml-2">({list.length})</span>
-        </h1>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => setLocation("/home")}
+            className="p-2 rounded-full bg-card border border-border hover:bg-white/10 transition-colors text-muted-foreground hover:text-white"
+            title="Go back"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-4xl font-display font-bold text-white flex items-center gap-3">
+            <div className="w-2 h-10 bg-primary rounded-full box-glow" /> My Watch List
+            <span className="text-lg font-normal text-muted-foreground ml-2">({list.length})</span>
+          </h1>
+        </div>
 
         {list.length > 0 && (
           <div className="flex items-center gap-3">
@@ -129,7 +140,7 @@ export default function MyList() {
       {list.length === 0 ? (
         <div className="text-center py-20 bg-card/50 rounded-2xl border border-border">
           <p className="text-xl text-muted-foreground mb-6">Your list is empty. Start tracking some anime!</p>
-          <Link href="/" className="px-6 py-3 bg-primary hover:bg-primary/90 transition-colors text-white rounded-lg font-bold inline-block shadow-[0_0_15px_rgba(220,20,60,0.3)]">
+          <Link href="/anime" className="px-6 py-3 bg-primary hover:bg-primary/90 transition-colors text-white rounded-lg font-bold inline-block shadow-[0_0_15px_rgba(220,20,60,0.3)]">
             Discover Anime
           </Link>
         </div>
@@ -152,7 +163,7 @@ export default function MyList() {
                   className={cn("group relative", selectMode && "cursor-pointer")}
                   onClick={selectMode ? () => toggleItem(item.id) : undefined}
                 >
-                  {/* Select Checkbox Overlay */}
+                  {/* Select Checkbox */}
                   <AnimatePresence>
                     {selectMode && (
                       <motion.div

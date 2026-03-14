@@ -3,7 +3,7 @@ import { useParams, useLocation } from "wouter";
 import { useAnimeDetail, useAnimeEpisodes } from "@/hooks/use-jikan";
 import { useAddTrackedAnime, useGetTrackedAnime, useUpdateTrackedAnime } from "@workspace/api-client-react";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { Star, Clock, PlayCircle, Plus, Check, Play } from "lucide-react";
+import { Star, Clock, PlayCircle, Plus, Check, Play, ArrowLeft, CheckCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { parseDuration, formatTime, cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
@@ -84,10 +84,24 @@ export default function AnimeDetail() {
     );
   };
 
+  const handleMarkAllWatched = () => {
+    handleUpdateProgress(defaultTotalEps);
+  };
+
   if (isLoading || !anime) return <div className="min-h-screen pt-24"><LoadingSpinner size={64} /></div>;
 
   return (
     <div className="min-h-screen pb-20">
+      {/* Back button */}
+      <div className="absolute top-20 left-4 z-30">
+        <button
+          onClick={() => window.history.back()}
+          className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-white/80 hover:text-white hover:bg-black/80 transition-all text-sm font-medium"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
+      </div>
+
       {/* Hero Banner Section */}
       <div className="relative h-[60vh] w-full">
         <div className="absolute inset-0">
@@ -134,7 +148,7 @@ export default function AnimeDetail() {
                 {anime.title}
               </h1>
               
-              <div className="flex items-center gap-4 mt-6">
+              <div className="flex items-center gap-3 mt-6 flex-wrap">
                 {!trackedRecord ? (
                   <button 
                     onClick={handleAddToList}
@@ -144,9 +158,20 @@ export default function AnimeDetail() {
                     <Plus className="w-5 h-5" /> Add to My List
                   </button>
                 ) : (
-                  <button className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg font-bold shadow-[0_0_15px_rgba(220,20,60,0.4)] cursor-default">
-                    <Check className="w-5 h-5" /> Tracking Active
-                  </button>
+                  <>
+                    <button className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg font-bold shadow-[0_0_15px_rgba(220,20,60,0.4)] cursor-default">
+                      <Check className="w-5 h-5" /> Tracking Active
+                    </button>
+                    {watchedEps < defaultTotalEps && (
+                      <button
+                        onClick={handleMarkAllWatched}
+                        className="flex items-center gap-2 px-5 py-3 bg-accent/20 text-accent border border-accent/40 rounded-lg font-bold hover:bg-accent hover:text-white transition-all"
+                        title="Mark all episodes as watched"
+                      >
+                        <CheckCheck className="w-5 h-5" /> Mark All Watched
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </motion.div>

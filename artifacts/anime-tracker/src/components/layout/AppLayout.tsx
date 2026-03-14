@@ -24,6 +24,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
         setLocation("/");
+        sessionStorage.removeItem("tf_landing_seen");
       }
     });
   };
@@ -108,7 +109,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <footer className="py-8 px-8 border-t border-border/50 mt-auto bg-card/30">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} <span className="text-white font-semibold">TrackFlix</span> by <span className="text-primary font-semibold">Jiraya Industries</span>. Powered by Jikan API.
+            © {new Date().getFullYear()} <span className="text-white font-semibold">TrackFlix</span> by <span className="text-primary font-semibold">Jiraya Industries</span>.
           </p>
           <button
             onClick={() => setFeedbackOpen(true)}

@@ -27,7 +27,7 @@ const SECTIONS: { id: Section; label: string; icon: React.ReactNode }[] = [
 ];
 
 function AnimeCard({ anime, delay = 0 }: { anime: AnimeItem; delay?: number }) {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { AppLayout } from "@/components/layout/AppLayout";
 import { MaintenanceGuard } from "@/components/layout/MaintenanceGuard";
+import { AuthGuard } from "@/components/layout/AuthGuard";
 
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
@@ -23,16 +24,11 @@ import NotFound from "@/pages/not-found";
 const queryClient = new QueryClient();
 
 function HomeOrLanding() {
-  const [, setLocation] = useLocation();
   const [show, setShow] = useState<"loading" | "landing" | "home">("loading");
 
   useEffect(() => {
     const seen = sessionStorage.getItem("tf_landing_seen");
-    if (!seen) {
-      setShow("landing");
-    } else {
-      setShow("home");
-    }
+    setShow(seen ? "home" : "landing");
   }, []);
 
   if (show === "loading") return null;
@@ -41,54 +37,28 @@ function HomeOrLanding() {
 }
 
 function Router() {
-  const [location] = useLocation();
-
   return (
     <Switch>
-      {/* Landing explicit path */}
       <Route path="/landing" component={Landing} />
-
-      {/* Admin Route — no layout, no maintenance guard */}
       <Route path="/admin" component={Admin} />
 
-      {/* Main app routes */}
       <Route path="/(.*)">
         <MaintenanceGuard>
-          <Switch>
-            <Route path="/">
-              <HomeOrLanding />
-            </Route>
-            <Route path="/home">
-              <AppLayout><Home /></AppLayout>
-            </Route>
-            <Route path="/search">
-              <AppLayout><SearchResults /></AppLayout>
-            </Route>
-            <Route path="/anime">
-              <AppLayout><Anime /></AppLayout>
-            </Route>
-            <Route path="/anime/:id">
-              {(params) => <AppLayout><AnimeDetail /></AppLayout>}
-            </Route>
-            <Route path="/mylist">
-              <AppLayout><MyList /></AppLayout>
-            </Route>
-            <Route path="/profile">
-              <AppLayout><Profile /></AppLayout>
-            </Route>
-            <Route path="/donate">
-              <AppLayout><Donate /></AppLayout>
-            </Route>
-            <Route path="/login">
-              <AppLayout><Login /></AppLayout>
-            </Route>
-            <Route path="/register">
-              <AppLayout><Register /></AppLayout>
-            </Route>
-            <Route>
-              <AppLayout><NotFound /></AppLayout>
-            </Route>
-          </Switch>
+          <AuthGuard>
+            <Switch>
+              <Route path="/"><HomeOrLanding /></Route>
+              <Route path="/home"><AppLayout><Home /></AppLayout></Route>
+              <Route path="/search"><AppLayout><SearchResults /></AppLayout></Route>
+              <Route path="/anime"><AppLayout><Anime /></AppLayout></Route>
+              <Route path="/anime/:id"><AppLayout><AnimeDetail /></AppLayout></Route>
+              <Route path="/mylist"><AppLayout><MyList /></AppLayout></Route>
+              <Route path="/profile"><AppLayout><Profile /></AppLayout></Route>
+              <Route path="/donate"><AppLayout><Donate /></AppLayout></Route>
+              <Route path="/login"><AppLayout><Login /></AppLayout></Route>
+              <Route path="/register"><AppLayout><Register /></AppLayout></Route>
+              <Route><AppLayout><NotFound /></AppLayout></Route>
+            </Switch>
+          </AuthGuard>
         </MaintenanceGuard>
       </Route>
     </Switch>
