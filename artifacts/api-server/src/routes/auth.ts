@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { usersTable } from "@workspace/db";
+import { usersTable, trackedAnimeTable, donationsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
 
@@ -64,6 +64,25 @@ router.post("/logout", (req, res) => {
   req.session.destroy(() => {
     res.json({ message: "Logged out" });
   });
+});
+
+router.delete("/delete-account", async (req, res) => {
+  try {
+    const userId = (req.session as any).userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    await db.delete(trackedAnimeTable).where(eq(trackedAnimeTable.userId, userId));
+    await db.delete(donationsTable).where(eq(donationsTable.userId, userId));
+    await db.delete(usersTable).where(eq(usersTable.id, userId));
+
+    req.session.destroy(() => {
+      res.json({ message: "Account deleted" });
+    });
+  } catch (err) {
+    return res.status(500).json({ message: "Server error" });
+  }
 });
 
 router.get("/me", async (req, res) => {

@@ -13,7 +13,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { mutate: logout } = useLogout();
   const queryClient = useQueryClient();
 
-  // Handle scroll for navbar styling
   if (typeof window !== "undefined") {
     window.onscroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -31,7 +30,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
-      <header 
+      <header
         className={cn(
           "fixed top-0 inset-x-0 z-50 transition-all duration-300 px-4 sm:px-8 py-4 flex items-center justify-between",
           isScrolled ? "bg-background/80 backdrop-blur-md border-b border-border/50 shadow-lg" : "bg-transparent"
@@ -43,7 +42,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <Play fill="currentColor" className="w-4 h-4 text-white ml-0.5" />
             </div>
             <span className="font-display font-bold text-2xl tracking-wider text-white">
-              ANI<span className="text-primary">TRACK</span>
+              TRACK<span className="text-primary">FLIX</span>
             </span>
           </Link>
 
@@ -55,6 +54,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex items-center gap-4">
+          <button
+            onClick={() => setLocation("/search")}
+            className="p-2 text-muted-foreground hover:text-white transition-colors"
+            title="Search"
+          >
+            <Search className="w-5 h-5" />
+          </button>
           {user ? (
             <div className="flex items-center gap-4">
               <Link href="/profile" className="flex items-center gap-3 group cursor-pointer">
@@ -94,7 +100,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <footer className="py-8 px-8 border-t border-border/50 mt-auto bg-card/30">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} AniTrack. Powered by Jikan API.
+            © {new Date().getFullYear()} <span className="text-white font-semibold">TrackFlix</span> by <span className="text-primary font-semibold">Jiraya Industries</span>. Powered by Jikan API.
           </p>
           <div className="flex items-center gap-4">
             <Link href="/admin" className="text-sm text-muted-foreground hover:text-white transition-colors flex items-center gap-1">
