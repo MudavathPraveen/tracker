@@ -10,6 +10,7 @@ import { MaintenanceGuard } from "@/components/layout/MaintenanceGuard";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
 import AnimeDetail from "@/pages/AnimeDetail";
+import Anime from "@/pages/Anime";
 import MyList from "@/pages/MyList";
 import Profile from "@/pages/Profile";
 import Donate from "@/pages/Donate";
@@ -62,6 +63,9 @@ function Router() {
             </Route>
             <Route path="/search">
               <AppLayout><SearchResults /></AppLayout>
+            </Route>
+            <Route path="/anime">
+              <AppLayout><Anime /></AppLayout>
             </Route>
             <Route path="/anime/:id">
               {(params) => <AppLayout><AnimeDetail /></AppLayout>}

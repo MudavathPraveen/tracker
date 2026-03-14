@@ -1,22 +1,22 @@
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, User as UserIcon, Play, LogOut, ShieldAlert } from "lucide-react";
+import { Search, Play, LogOut, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import FeedbackModal from "@/components/FeedbackModal";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { data: user } = useGetMe({ query: { retry: false } });
   const { mutate: logout } = useLogout();
   const queryClient = useQueryClient();
 
   if (typeof window !== "undefined") {
-    window.onscroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    window.onscroll = () => setIsScrolled(window.scrollY > 20);
   }
 
   const handleLogout = () => {
@@ -28,16 +28,23 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const navLinks = [
+    { href: "/home", label: "Home" },
+    { href: "/anime", label: "Anime" },
+    { href: "/mylist", label: "My List" },
+    { href: "/donate", label: "Donate" },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
       <header
         className={cn(
           "fixed top-0 inset-x-0 z-50 transition-all duration-300 px-4 sm:px-8 py-4 flex items-center justify-between",
-          isScrolled ? "bg-background/80 backdrop-blur-md border-b border-border/50 shadow-lg" : "bg-transparent"
+          isScrolled ? "bg-background/90 backdrop-blur-md border-b border-border/50 shadow-lg" : "bg-transparent"
         )}
       >
         <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-2 group cursor-pointer">
+          <Link href="/home" className="flex items-center gap-2 group cursor-pointer">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center box-glow transition-all group-hover:scale-110">
               <Play fill="currentColor" className="w-4 h-4 text-white ml-0.5" />
             </div>
@@ -47,23 +54,24 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6">
-            <Link href="/" className={cn("text-sm font-medium transition-colors hover:text-white", location === "/" ? "text-white" : "text-muted-foreground")}>Home</Link>
-            <Link href="/mylist" className={cn("text-sm font-medium transition-colors hover:text-white", location === "/mylist" ? "text-white" : "text-muted-foreground")}>My List</Link>
-            <Link href="/donate" className={cn("text-sm font-medium transition-colors hover:text-white", location === "/donate" ? "text-white" : "text-muted-foreground")}>Donate</Link>
+            {navLinks.map(l => (
+              <Link key={l.href} href={l.href} className={cn("text-sm font-medium transition-colors hover:text-white", location === l.href ? "text-white" : "text-muted-foreground")}>
+                {l.label}
+              </Link>
+            ))}
           </nav>
         </div>
 
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => setLocation("/search")}
-            className="p-2 text-muted-foreground hover:text-white transition-colors"
-            title="Search"
-          >
+          <button onClick={() => setLocation("/search")} className="p-2 text-muted-foreground hover:text-white transition-colors" title="Search">
             <Search className="w-5 h-5" />
           </button>
+          <button onClick={() => setFeedbackOpen(true)} className="p-2 text-muted-foreground hover:text-white transition-colors" title="Feedback">
+            <MessageSquare className="w-5 h-5" />
+          </button>
           {user ? (
-            <div className="flex items-center gap-4">
-              <Link href="/profile" className="flex items-center gap-3 group cursor-pointer">
+            <div className="flex items-center gap-3">
+              <Link href="/profile" className="group cursor-pointer">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-accent to-primary flex items-center justify-center text-white font-bold text-sm border-2 border-transparent group-hover:border-white transition-all shadow-lg">
                   {user.name.charAt(0).toUpperCase()}
                 </div>
@@ -75,7 +83,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           ) : (
             <div className="flex items-center gap-3">
               <Link href="/login" className="text-sm font-medium text-white hover:text-primary transition-colors cursor-pointer">Sign In</Link>
-              <Link href="/register" className="px-4 py-2 rounded-md bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(220,20,60,0.3)] hover:shadow-[0_0_20px_rgba(220,20,60,0.5)] cursor-pointer">
+              <Link href="/register" className="px-4 py-2 rounded-md bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(220,20,60,0.3)] cursor-pointer">
                 Sign Up
               </Link>
             </div>
@@ -102,13 +110,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <p className="text-muted-foreground text-sm">
             © {new Date().getFullYear()} <span className="text-white font-semibold">TrackFlix</span> by <span className="text-primary font-semibold">Jiraya Industries</span>. Powered by Jikan API.
           </p>
-          <div className="flex items-center gap-4">
-            <Link href="/admin" className="text-sm text-muted-foreground hover:text-white transition-colors flex items-center gap-1">
-              <ShieldAlert className="w-4 h-4" /> Admin
-            </Link>
-          </div>
+          <button
+            onClick={() => setFeedbackOpen(true)}
+            className="text-sm text-muted-foreground hover:text-white transition-colors flex items-center gap-1"
+          >
+            <MessageSquare className="w-4 h-4" /> Send Feedback
+          </button>
         </div>
       </footer>
+
+      <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   );
 }
