@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Anime Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: anime
+    description: Anime tracking
+  - name: admin
+    description: Admin operations
+  - name: donations
+    description: Donations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,264 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid input or user exists
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  /anime/tracking:
+    get:
+      operationId: getTrackedAnime
+      tags: [anime]
+      summary: Get user's tracked anime list
+      responses:
+        "200":
+          description: Tracked anime list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrackedAnime"
+    post:
+      operationId: addTrackedAnime
+      tags: [anime]
+      summary: Add anime to tracking list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddTrackedAnimeInput"
+      responses:
+        "201":
+          description: Anime added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedAnime"
+
+  /anime/tracking/{id}:
+    put:
+      operationId: updateTrackedAnime
+      tags: [anime]
+      summary: Update tracked anime (progress, status)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTrackedAnimeInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackedAnime"
+    delete:
+      operationId: deleteTrackedAnime
+      tags: [anime]
+      summary: Remove anime from tracking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Admin login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /admin/users:
+    get:
+      operationId: adminGetUsers
+      tags: [admin]
+      summary: Get all users
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUser"
+
+  /admin/maintenance:
+    get:
+      operationId: getMaintenanceMode
+      tags: [admin]
+      summary: Get maintenance mode status
+      responses:
+        "200":
+          description: Maintenance mode status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceStatus"
+    put:
+      operationId: setMaintenanceMode
+      tags: [admin]
+      summary: Set maintenance mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetMaintenanceInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceStatus"
+
+  /admin/donations:
+    get:
+      operationId: adminGetDonations
+      tags: [admin]
+      summary: Get all donations
+      responses:
+        "200":
+          description: All donations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Donation"
+
+  /donations:
+    post:
+      operationId: createDonation
+      tags: [donations]
+      summary: Submit a donation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDonationInput"
+      responses:
+        "201":
+          description: Donation submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Donation"
+    get:
+      operationId: getDonations
+      tags: [donations]
+      summary: Get user's donations
+      responses:
+        "200":
+          description: User donations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Donation"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +297,191 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    RegisterInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required: [name, email, password]
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        message:
+          type: string
+      required: [user, message]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        createdAt:
+          type: string
+      required: [id, name, email, createdAt]
+
+    AddTrackedAnimeInput:
+      type: object
+      properties:
+        malId:
+          type: integer
+        title:
+          type: string
+        imageUrl:
+          type: string
+        totalEpisodes:
+          type: integer
+        episodeDurationMin:
+          type: integer
+        status:
+          type: string
+      required: [malId, title]
+
+    UpdateTrackedAnimeInput:
+      type: object
+      properties:
+        currentEpisode:
+          type: integer
+        currentSeason:
+          type: integer
+        status:
+          type: string
+        episodeDurationMin:
+          type: integer
+      required: []
+
+    TrackedAnime:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        malId:
+          type: integer
+        title:
+          type: string
+        imageUrl:
+          type: string
+        totalEpisodes:
+          type: integer
+        currentEpisode:
+          type: integer
+        currentSeason:
+          type: integer
+        episodeDurationMin:
+          type: integer
+        status:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, userId, malId, title, currentEpisode, status, createdAt, updatedAt]
+
+    AdminLoginInput:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    AdminAuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        admin:
+          type: boolean
+      required: [message, admin]
+
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        createdAt:
+          type: string
+        trackedCount:
+          type: integer
+      required: [id, name, email, createdAt, trackedCount]
+
+    MaintenanceStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        message:
+          type: string
+      required: [enabled]
+
+    SetMaintenanceInput:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        message:
+          type: string
+      required: [enabled]
+
+    CreateDonationInput:
+      type: object
+      properties:
+        amount:
+          type: number
+        name:
+          type: string
+        message:
+          type: string
+      required: [amount]
+
+    Donation:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        amount:
+          type: number
+        name:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+      required: [id, amount, createdAt]

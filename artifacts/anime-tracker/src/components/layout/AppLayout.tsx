@@ -1,0 +1,108 @@
+import { Link, useLocation } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, User as UserIcon, Play, LogOut, ShieldAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { useGetMe, useLogout } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  const [location, setLocation] = useLocation();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { data: user } = useGetMe({ query: { retry: false } });
+  const { mutate: logout } = useLogout();
+  const queryClient = useQueryClient();
+
+  // Handle scroll for navbar styling
+  if (typeof window !== "undefined") {
+    window.onscroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+  }
+
+  const handleLogout = () => {
+    logout(undefined, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        setLocation("/");
+      }
+    });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-background">
+      <header 
+        className={cn(
+          "fixed top-0 inset-x-0 z-50 transition-all duration-300 px-4 sm:px-8 py-4 flex items-center justify-between",
+          isScrolled ? "bg-background/80 backdrop-blur-md border-b border-border/50 shadow-lg" : "bg-transparent"
+        )}
+      >
+        <div className="flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-2 group cursor-pointer">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center box-glow transition-all group-hover:scale-110">
+              <Play fill="currentColor" className="w-4 h-4 text-white ml-0.5" />
+            </div>
+            <span className="font-display font-bold text-2xl tracking-wider text-white">
+              ANI<span className="text-primary">TRACK</span>
+            </span>
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6">
+            <Link href="/" className={cn("text-sm font-medium transition-colors hover:text-white", location === "/" ? "text-white" : "text-muted-foreground")}>Home</Link>
+            <Link href="/mylist" className={cn("text-sm font-medium transition-colors hover:text-white", location === "/mylist" ? "text-white" : "text-muted-foreground")}>My List</Link>
+            <Link href="/donate" className={cn("text-sm font-medium transition-colors hover:text-white", location === "/donate" ? "text-white" : "text-muted-foreground")}>Donate</Link>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-4">
+          {user ? (
+            <div className="flex items-center gap-4">
+              <Link href="/profile" className="flex items-center gap-3 group cursor-pointer">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-accent to-primary flex items-center justify-center text-white font-bold text-sm border-2 border-transparent group-hover:border-white transition-all shadow-lg">
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+              </Link>
+              <button onClick={handleLogout} className="text-muted-foreground hover:text-white transition-colors p-2" title="Logout">
+                <LogOut className="w-5 h-5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <Link href="/login" className="text-sm font-medium text-white hover:text-primary transition-colors cursor-pointer">Sign In</Link>
+              <Link href="/register" className="px-4 py-2 rounded-md bg-primary text-white text-sm font-bold hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(220,20,60,0.3)] hover:shadow-[0_0_20px_rgba(220,20,60,0.5)] cursor-pointer">
+                Sign Up
+              </Link>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="flex-1 w-full">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      <footer className="py-8 px-8 border-t border-border/50 mt-auto bg-card/30">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-muted-foreground text-sm">
+            © {new Date().getFullYear()} AniTrack. Powered by Jikan API.
+          </p>
+          <div className="flex items-center gap-4">
+            <Link href="/admin" className="text-sm text-muted-foreground hover:text-white transition-colors flex items-center gap-1">
+              <ShieldAlert className="w-4 h-4" /> Admin
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

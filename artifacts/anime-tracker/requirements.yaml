@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "Crucial for cinematic 3D scrolling effects, tilt cards, and smooth page transitions"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes without style conflicts"
+  "date-fns": "For formatting dates in the admin and donation panels"
+
+images:
+  - path: "artifacts/anime-tracker/public/images/hero-bg.png"
+    description: "Cinematic dark anime style background with deep deep blacks, glowing crimson red dust particles, and a subtle dark purple nebula in the distance. Moody, premium, 8k resolution, resembling a Netflix premium dark UI header."
+    aspect_ratio: "16:9"
+  - path: "artifacts/anime-tracker/public/images/maintenance-bg.png"
+    description: "Sci-fi high-tech server room in deep blackout darkness, with dramatic glowing red emergency lights and warning holographic elements. Cinematic lighting, photorealistic."
+    aspect_ratio: "16:9"
+
+notes:
+  - Uses Jikan API v4 (no auth required) for anime search and metadata
+  - Uses `@workspace/api-client-react` for backend mutations
+  - Assumes JWT auth via cookies handled transparently by the backend routes
