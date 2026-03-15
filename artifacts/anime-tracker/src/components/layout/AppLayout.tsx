@@ -33,7 +33,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/home", label: "Home" },
     { href: "/anime", label: "Anime" },
     { href: "/mylist", label: "My List" },
-    { href: "/donate", label: "Donate" },
   ];
 
   return (
