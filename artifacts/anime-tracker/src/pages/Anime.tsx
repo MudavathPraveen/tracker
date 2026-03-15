@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Star, Flame, Trophy, TrendingUp, ChevronRight } from "lucide-react";
+import { Star, Flame, Trophy, TrendingUp } from "lucide-react";
 import { useLocation } from "wouter";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
@@ -8,26 +8,35 @@ const JIKAN = "https://api.jikan.moe/v4";
 
 interface AnimeItem {
   mal_id: number;
-  title: string;
-  images: { jpg: { large_image_url: string } };
-  score: number;
-  episodes: number | null;
-  year: number | null;
-  genres: { name: string }[];
-  synopsis: string;
+  title?: string;
+  images?: { jpg?: { large_image_url?: string } };
+  score?: number;
+  episodes?: number | null;
+  year?: number | null;
+  genres?: { name: string }[];
+  synopsis?: string;
 }
 
 type Section = "trending" | "top" | "seasonal" | "movies";
 
-const SECTIONS: { id: Section; label: string; icon: React.ReactNode }[] = [
+const SECTIONS = [
   { id: "trending", label: "Trending Now", icon: <Flame className="w-4 h-4" /> },
   { id: "top", label: "All-Time Best", icon: <Trophy className="w-4 h-4" /> },
   { id: "seasonal", label: "This Season", icon: <TrendingUp className="w-4 h-4" /> },
   { id: "movies", label: "Movies", icon: <Star className="w-4 h-4" /> },
-];
+] as const;
 
 function AnimeCard({ anime, delay = 0 }: { anime: AnimeItem; delay?: number }) {
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
+
+  const title = anime?.title || "Unknown Anime";
+  const image =
+    anime?.images?.jpg?.large_image_url ||
+    "https://via.placeholder.com/300x450?text=No+Image";
+  const synopsis = anime?.synopsis || "No description available.";
+  const genres = anime?.genres || [];
+  const score = anime?.score || 0;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -38,31 +47,54 @@ function AnimeCard({ anime, delay = 0 }: { anime: AnimeItem; delay?: number }) {
     >
       <div className="relative aspect-[2/3] overflow-hidden">
         <img
-          src={anime.images.jpg.large_image_url}
-          alt={anime.title}
+          src={image}
+          alt={title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
         <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-          <p className="text-white text-xs line-clamp-3 leading-relaxed">{anime.synopsis}</p>
+          <p className="text-white text-xs line-clamp-3 leading-relaxed">
+            {synopsis}
+          </p>
         </div>
-        {anime.score > 0 && (
+
+        {score > 0 && (
           <div className="absolute top-2 right-2 bg-black/80 backdrop-blur-sm rounded-lg px-2 py-1 flex items-center gap-1">
             <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-            <span className="text-white text-xs font-bold">{anime.score.toFixed(1)}</span>
+            <span className="text-white text-xs font-bold">
+              {score.toFixed(1)}
+            </span>
           </div>
         )}
       </div>
+
       <div className="p-3">
-        <h3 className="text-white font-semibold text-sm line-clamp-2 mb-1.5">{anime.title}</h3>
+        <h3 className="text-white font-semibold text-sm line-clamp-2 mb-1.5">
+          {title}
+        </h3>
+
         <div className="flex items-center gap-2 flex-wrap">
-          {anime.episodes && <span className="text-muted-foreground text-xs">{anime.episodes} eps</span>}
-          {anime.year && <span className="text-muted-foreground text-xs">• {anime.year}</span>}
+          {anime?.episodes && (
+            <span className="text-muted-foreground text-xs">
+              {anime.episodes} eps
+            </span>
+          )}
+          {anime?.year && (
+            <span className="text-muted-foreground text-xs">
+              • {anime.year}
+            </span>
+          )}
         </div>
+
         <div className="flex flex-wrap gap-1 mt-2">
-          {anime.genres.slice(0, 2).map(g => (
-            <span key={g.name} className="text-xs bg-white/5 text-muted-foreground px-2 py-0.5 rounded-full">{g.name}</span>
+          {genres.slice(0, 2).map((g) => (
+            <span
+              key={g.name}
+              className="text-xs bg-white/5 text-muted-foreground px-2 py-0.5 rounded-full"
+            >
+              {g.name}
+            </span>
           ))}
         </div>
       </div>
@@ -72,7 +104,12 @@ function AnimeCard({ anime, delay = 0 }: { anime: AnimeItem; delay?: number }) {
 
 export default function Anime() {
   const [activeSection, setActiveSection] = useState<Section>("trending");
-  const [data, setData] = useState<Record<Section, AnimeItem[]>>({ trending: [], top: [], seasonal: [], movies: [] });
+  const [data, setData] = useState<Record<Section, AnimeItem[]>>({
+    trending: [],
+    top: [],
+    seasonal: [],
+    movies: [],
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -86,8 +123,10 @@ export default function Anime() {
 
         const r = await fetch(url);
         const json = await r.json();
-        setData(prev => ({ ...prev, [section]: json.data || [] }));
-      } catch {}
+        setData((prev) => ({ ...prev, [section]: json?.data || [] }));
+      } catch {
+        setData((prev) => ({ ...prev, [section]: [] }));
+      }
     };
 
     const load = async () => {
@@ -103,13 +142,16 @@ export default function Anime() {
     <div className="min-h-screen pt-24 pb-20 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-display font-bold text-white mb-2">Browse Anime</h1>
-          <p className="text-muted-foreground">Discover trending, top-rated, and seasonal anime</p>
+          <h1 className="text-4xl font-display font-bold text-white mb-2">
+            Browse Anime
+          </h1>
+          <p className="text-muted-foreground">
+            Discover trending, top-rated, and seasonal anime
+          </p>
         </div>
 
-        {/* Section tabs */}
         <div className="flex gap-2 mb-8 flex-wrap">
-          {SECTIONS.map(s => (
+          {SECTIONS.map((s) => (
             <button
               key={s.id}
               onClick={() => setActiveSection(s.id)}
