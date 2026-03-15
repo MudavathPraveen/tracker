@@ -8,6 +8,7 @@ export const donationsTable = pgTable("donations", {
   amount: real("amount").notNull(),
   name: text("name"),
   message: text("message"),
+  utrNumber: text("utr_number"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

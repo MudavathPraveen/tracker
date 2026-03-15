@@ -32,7 +32,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const navLinks = [
     { href: "/home", label: "Home" },
     { href: "/anime", label: "Anime" },
-    { href: "/mylist", label: "My List" },
   ];
 
   return (
@@ -73,7 +72,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-3">
               <Link href="/profile" className="group cursor-pointer">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-accent to-primary flex items-center justify-center text-white font-bold text-sm border-2 border-transparent group-hover:border-white transition-all shadow-lg">
-                  {user.name.charAt(0).toUpperCase()}
+                  {(user as any).avatar ? (user as any).avatar : user.name.charAt(0).toUpperCase()}
                 </div>
               </Link>
               <button onClick={handleLogout} className="text-muted-foreground hover:text-white transition-colors p-2" title="Logout">

@@ -7,11 +7,15 @@ const router: IRouter = Router();
 
 router.post("/", async (req, res) => {
   try {
-    const { amount, name, message } = req.body;
+    const { amount, name, message, utrNumber } = req.body;
     const userId = (req.session as any).userId || null;
 
     if (!amount || amount <= 0) {
       return res.status(400).json({ message: "Valid amount required" });
+    }
+
+    if (!utrNumber || utrNumber.trim().length < 8) {
+      return res.status(400).json({ message: "Valid UTR/transaction reference number required" });
     }
 
     const [donation] = await db.insert(donationsTable).values({
@@ -19,6 +23,7 @@ router.post("/", async (req, res) => {
       amount: parseFloat(amount),
       name: name || null,
       message: message || null,
+      utrNumber: utrNumber.trim(),
     }).returning();
 
     return res.status(201).json({
@@ -33,9 +38,7 @@ router.post("/", async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const userId = (req.session as any).userId;
-    if (!userId) {
-      return res.json([]);
-    }
+    if (!userId) return res.json([]);
     const donations = await db.select().from(donationsTable).where(eq(donationsTable.userId, userId));
     return res.json(donations.map(d => ({
       ...d,

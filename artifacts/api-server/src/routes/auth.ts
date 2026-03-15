@@ -30,7 +30,7 @@ router.post("/register", async (req, res) => {
 
     (req.session as any).userId = user.id;
     return res.status(201).json({
-      user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt.toISOString() },
+      user: { id: user.id, name: user.name, email: user.email, avatar: user.avatar, createdAt: user.createdAt.toISOString() },
       message: "Registered successfully"
     });
   } catch (err) {
@@ -52,7 +52,7 @@ router.post("/login", async (req, res) => {
 
     (req.session as any).userId = user.id;
     return res.json({
-      user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt.toISOString() },
+      user: { id: user.id, name: user.name, email: user.email, avatar: user.avatar, createdAt: user.createdAt.toISOString() },
       message: "Login successful"
     });
   } catch (err) {
@@ -66,12 +66,31 @@ router.post("/logout", (req, res) => {
   });
 });
 
+router.patch("/profile", async (req, res) => {
+  try {
+    const userId = (req.session as any).userId;
+    if (!userId) return res.status(401).json({ message: "Not authenticated" });
+
+    const { name, avatar } = req.body;
+    const updates: Record<string, unknown> = {};
+    if (name && name.trim()) updates.name = name.trim();
+    if (avatar !== undefined) updates.avatar = avatar;
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: "Nothing to update" });
+    }
+
+    const [user] = await db.update(usersTable).set(updates).where(eq(usersTable.id, userId)).returning();
+    return res.json({ id: user.id, name: user.name, email: user.email, avatar: user.avatar, createdAt: user.createdAt.toISOString() });
+  } catch (err) {
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
 router.delete("/delete-account", async (req, res) => {
   try {
     const userId = (req.session as any).userId;
-    if (!userId) {
-      return res.status(401).json({ message: "Not authenticated" });
-    }
+    if (!userId) return res.status(401).json({ message: "Not authenticated" });
 
     await db.delete(trackedAnimeTable).where(eq(trackedAnimeTable.userId, userId));
     await db.delete(donationsTable).where(eq(donationsTable.userId, userId));
@@ -88,16 +107,12 @@ router.delete("/delete-account", async (req, res) => {
 router.get("/me", async (req, res) => {
   try {
     const userId = (req.session as any).userId;
-    if (!userId) {
-      return res.status(401).json({ message: "Not authenticated" });
-    }
+    if (!userId) return res.status(401).json({ message: "Not authenticated" });
 
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
-    if (!user) {
-      return res.status(401).json({ message: "User not found" });
-    }
+    if (!user) return res.status(401).json({ message: "User not found" });
 
-    return res.json({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt.toISOString() });
+    return res.json({ id: user.id, name: user.name, email: user.email, avatar: user.avatar, createdAt: user.createdAt.toISOString() });
   } catch (err) {
     return res.status(500).json({ message: "Server error" });
   }
